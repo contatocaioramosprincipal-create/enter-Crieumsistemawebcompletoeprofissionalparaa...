@@ -10,7 +10,7 @@ type Props = { memberId:string; name:string; role:string; overview:boolean; canM
 type CountResult = { count:number|null; error:unknown };
 const numberOrNull=(r:CountResult)=>r.error?null:r.count;
 const dateTime=(value:string|number|null|undefined)=>{if(!value)return 'Não registrado';const d=new Date(value);return Number.isFinite(d.getTime())?d.toLocaleString('pt-BR',{timeZone:'America/Bahia',dateStyle:'short',timeStyle:'short'}):'Não registrado';};
-const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bahia',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const today=()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bahia',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>parts.find(p=>p.type===k)?.value||'').join('-');};
 const plusDays=(day:string,n:number)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
 const countLabel=(n:number|null|undefined)=>n==null?'—':String(n);
 export default function AMCFCommandCenter({memberId,name,role,overview,canManage}:Props){
@@ -44,7 +44,7 @@ export default function AMCFCommandCenter({memberId,name,role,overview,canManage
   lastNotice.current=Math.max(lastNotice.current??0,newest);
  },[d,data.isError]);
  const ready=!!d&&!data.isError;
- const partial=!ready||d?.partial;
+ const partial=!ready||d?.partial===true;
  const metrics=[
   {label:'Minhas tarefas',n:d?.mine,to:'/tarefas',icon:Clock3},
   {label:'Tarefas atrasadas',n:d?.overdue,to:'/tarefas',icon:Clock3,urgent:true},
@@ -54,7 +54,6 @@ export default function AMCFCommandCenter({memberId,name,role,overview,canManage
   {label:'Documentos a revisar',n:d?.documents,to:'/documentos',icon:FileWarning,urgent:true},
  ];
  const sorted=mode==='operations'?metrics:[metrics[1],metrics[4],metrics[3],metrics[2],metrics[5],metrics[0]];
- const latest=d?.runs?.[0];
  const statusText=data.isPending?'Conectando aos dados…':data.isError?'Consulta indisponível':d?.partial?'Consulta parcial — confira as fontes':'Dados consultados com sucesso';
  const first=name.trim().split(/\s+/)[0]||'equipe';
  const next=sorted.find(x=>x.urgent&&x.n!=null&&x.n>0)||sorted.find(x=>x.n!=null&&x.n>0);
@@ -73,7 +72,7 @@ export default function AMCFCommandCenter({memberId,name,role,overview,canManage
   </div>
   {open&&<div className="space-y-4 p-4 sm:p-5">
    <div className="flex flex-wrap items-start justify-between gap-3">
-    <div><p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{mode==='operations'?'Coordenação operacional':'Supervisão de casos'}</p><h2 className="mt-1 text-xl font-semibold tracking-tight">{first}, organizei os indicadores disponíveis.</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">Acompanhe o que precisa de ação, os registros do sistema e a situação das fontes oficiais.</p></div>
+    <div><p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{mode==='operations'?'Coordenação operacional':'Supervisão de casos'}</p><h2 className="mt-1 text-xl font-semibold tracking-tight">{first}, {ready?'organizei os indicadores disponíveis.':'estou consultando os indicadores.'}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">Acompanhe o que precisa de ação, os registros do sistema e a situação das fontes oficiais.</p></div>
     {canManage&&<div className="flex gap-1 rounded-md border p-1" aria-label="Perspectiva do painel"><Button size="sm" variant={mode==='operations'?'default':'ghost'} aria-pressed={mode==='operations'} onClick={()=>setMode('operations')}>Operação</Button><Button size="sm" variant={mode==='direction'?'default':'ghost'} aria-pressed={mode==='direction'} onClick={()=>setMode('direction')}>Direção</Button></div>}
    </div>
    <div role="status" className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span className={'h-2 w-2 rounded-full '+(partial?'bg-amber-500':'bg-emerald-500')}/>{statusText}{data.dataUpdatedAt>0&&<span>· Última leitura: {dateTime(data.dataUpdatedAt)}</span>}<span>· Atualização a cada 2 minutos com o aplicativo aberto</span></div>
