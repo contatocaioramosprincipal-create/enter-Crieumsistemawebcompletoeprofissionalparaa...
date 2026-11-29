@@ -6272,6 +6272,25 @@ export type Database = {
           },
         ]
       }
+      amcf_director_assignments: {
+        Row: {
+          id: string
+          member_id: string
+          source_kind: string
+          source_id: string
+          case_id: string | null
+          title: string
+          guidance: string
+          priority: string
+          state: string
+          first_seen_at: string
+          last_seen_at: string
+          resolved_at: string | null
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       amcf_tasks: {
         Row: {
           case_id: string | null
