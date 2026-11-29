@@ -33,8 +33,10 @@ const fragment = [
  ' vec3 ro=vec3(uPointer.x*.22,.27+uPointer.y*.12,4.8);',
  ' vec3 fw=normalize(vec3(0.,.05,0.)-ro);vec3 rt=normalize(cross(fw,vec3(0.,1.,0.)));vec3 up=cross(rt,fw);',
  ' vec3 rd=normalize(fw*1.72+rt*uv.x+up*uv.y);',
- ' float t=0.;float id=0.;bool hit=false;',
- ' for(int i=0;i<76;i++){vec2 h=scene(ro+t*rd);if(h.x<.0015){hit=true;id=h.y;break;}t+=max(h.x*.78,.002);if(t>8.)break;}',
+ ' float b=dot(ro,rd);float disc=b*b-dot(ro,ro)+1.5*1.5;',
+ ' if(disc<0.){gl_FragColor=vec4(0.);return;}',
+ ' float t=max(0.,-b-sqrt(disc));float end=-b+sqrt(disc);float id=0.;bool hit=false;',
+ ' for(int i=0;i<76;i++){vec2 h=scene(ro+t*rd);if(h.x<.0015){hit=true;id=h.y;break;}t+=max(h.x*.78,.002);if(t>end)break;}',
  ' if(!hit){gl_FragColor=vec4(0.);return;}',
  ' vec3 p=ro+t*rd;vec3 n=normalAt(p);vec3 v=-rd;vec3 l=normalize(vec3(-.7,1.,.9));',
  ' vec3 refl=reflect(rd,n);float ndv=max(dot(n,v),0.);float fres=pow(1.-ndv,4.);float lam=max(dot(n,l),0.);',
@@ -64,10 +66,10 @@ export default function AMCFRealisticCore(){
   const canvas=canvasRef.current;
   if(!canvas)return;
   const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:false,powerPreference:'low-power'});
-  if(!gl)return;
+  if(!gl||typeof ResizeObserver==='undefined'||typeof IntersectionObserver==='undefined')return;
   const shaders:WebGLShader[]=[];
   let program:WebGLProgram|null=null,buffer:WebGLBuffer|null=null,raf=0,disposed=false;
-  let visible=true,intersecting=true,lastFrame=-1000,origin=0;
+  let visible=true,intersecting=true,lastFrame=-1000,origin=0,painted=false;
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const pointer=[0,0];
   const makeShader=(type:number,source:string)=>{
@@ -96,13 +98,13 @@ export default function AMCFRealisticCore(){
   const draw=(stamp:number)=>{
    if(disposed||!visible||!intersecting||document.hidden||gl.isContextLost())return;
    const w=canvas.clientWidth,h=canvas.clientHeight;if(w<2||h<2)return;
-   const scale=Math.min(1.25,window.devicePixelRatio||1,520/w,390/h);
+   const scale=Math.min(1.25,window.devicePixelRatio||1,460/w,340/h);
    const dw=Math.max(2,Math.round(w*scale)),dh=Math.max(2,Math.round(h*scale));
    if(canvas.width!==dw||canvas.height!==dh){canvas.width=dw;canvas.height=dh;}
    if(!origin)origin=stamp;
    gl.viewport(0,0,dw,dh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
    gl.uniform2f(size,dw,dh);gl.uniform1f(time,motion.matches?0:(stamp-origin)/1000);gl.uniform2f(mouse,motion.matches?0:pointer[0],motion.matches?0:pointer[1]);
-   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);setReady(true);
+   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(!painted){painted=true;setReady(true);}
   };
   const tick=(stamp:number)=>{
    raf=0;if(disposed||!visible||!intersecting||document.hidden||motion.matches)return;
