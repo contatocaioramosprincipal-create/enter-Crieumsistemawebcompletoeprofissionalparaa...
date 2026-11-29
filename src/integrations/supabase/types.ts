@@ -6291,6 +6291,12 @@ export type Database = {
         Update: never
         Relationships: []
       }
+      amcf_team_messages: {
+        Row: { id: string; sender_id: string; recipient_id: string; body: string; created_at: string }
+        Insert: { id?: string; recipient_id: string; body: string }
+        Update: never
+        Relationships: []
+      }
       amcf_tasks: {
         Row: {
           case_id: string | null
