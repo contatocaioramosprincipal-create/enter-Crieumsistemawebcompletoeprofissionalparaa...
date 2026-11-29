@@ -34,40 +34,38 @@ export default function AMCFExecutiveScene(){
     const bright=new T.MeshStandardMaterial({color:0xd6b67b,metalness:1,roughness:.19,envMapIntensity:1.15});
     const silver=new T.MeshStandardMaterial({color:0x7793aa,metalness:1,roughness:.28,roughnessMap:brush??null,bumpMap:brush??null,bumpScale:.004,envMapIntensity:1.05});
     const darkMetal=new T.MeshStandardMaterial({color:0x152c44,metalness:.83,roughness:.27});
-    const coreMat=new T.MeshPhysicalMaterial({color:0x123852,metalness:.65,roughness:.22,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:.85});
-    const glass=new T.MeshPhysicalMaterial({color:0xe0edf2,metalness:0,roughness:.045,transmission:1,thickness:.38,ior:1.5,attenuationColor:new T.Color(0x6197b6),attenuationDistance:1.2,clearcoat:.8,envMapIntensity:.75});
-    const luminous=new T.MeshStandardMaterial({color:0x9ee5ff,emissive:0x337baf,emissiveIntensity:1.1,metalness:.35,roughness:.24});
     const meshes:Three.Mesh[]=[];
     const mesh=(geo:Three.BufferGeometry,material:Three.Material,parent:Three.Object3D=model)=>{
       const m=new T.Mesh(geo,material);parent.add(m);meshes.push(m);return m;
     };
-    // Machined metal sculpture: real thickness, curved edges and nested rings.
-    const sculpture=new T.Group();model.add(sculpture);sculpture.position.y=.28;
-    const inner=mesh(new T.SphereGeometry(.64,64,40),coreMat,sculpture);
-    const shell=mesh(new T.SphereGeometry(.82,64,48),glass,sculpture);
-    shell.renderOrder=3;
-    const bands=new T.Group();sculpture.add(bands);
-    function ring(radius:number,tube:number,material:Three.Material,x:number,y:number,z:number){
-     const g=new T.Group();g.rotation.set(x,y,z);bands.add(g);
-     mesh(new T.TorusGeometry(radius,tube,18,144),material,g);
-     for(const side of [-1,1]){
-      const edge=mesh(new T.TorusGeometry(radius,.012,8,120),bright,g);edge.position.z=side*tube*.83;
-     }
-     return g;
+    // Stylized sculptural brain, not a medical diagnostic/anatomical model.
+    const sculpture=new T.Group();model.add(sculpture);sculpture.position.y=.35;sculpture.rotation.y=-.62;
+    const tissue=new T.MeshPhysicalMaterial({color:0x527c9f,metalness:.36,roughness:.29,clearcoat:1,clearcoatRoughness:.18,envMapIntensity:1.1});
+    const groove=new T.MeshStandardMaterial({color:0x21415d,metalness:.3,roughness:.42});
+    const trace=new T.MeshStandardMaterial({color:0xffd18a,emissive:0xdba051,emissiveIntensity:1.5,metalness:.65,roughness:.25});
+    const dot=new T.MeshStandardMaterial({color:0xffe7b1,emissive:0xffac44,emissiveIntensity:2.1,roughness:.28});
+    // Each hemisphere has a convoluted surface defined by smooth procedural folds.
+    const point=(side:number,u:number,v:number,offset=0)=>{
+     const x=Math.sin(u)*Math.cos(v),y=Math.cos(u),z=Math.sin(u)*Math.sin(v);
+     const f=1+.048*Math.sin(17*z+5*Math.sin(9*y)+3*Math.cos(8*x))+.038*Math.sin(23*y+4*Math.sin(13*x)+3*Math.sin(11*z))+.016*Math.cos(39*z+13*y);
+     const a=Math.max(-.92,x);
+     return new T.Vector3(side*(.55+a*.54*(f+offset)),y*.79*(f+offset)+.055*z,z*1.04*(f+offset));
+    };
+    for(const side of [-1,1]){
+     const geo=new T.SphereGeometry(1,132,100);
+     const pos=geo.attributes.position;
+     for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);const u=Math.acos(T.MathUtils.clamp(y,-1,1)),v=Math.atan2(z,x);const p=point(side,u,v);pos.setXYZ(i,p.x,p.y,p.z);}
+     geo.computeVertexNormals();if(side===-1){const idx=geo.index;if(idx)for(let i=0;i<idx.count;i+=3){const x=idx.getX(i+1);idx.setX(i+1,idx.getX(i+2));idx.setX(i+2,x);}geo.computeVertexNormals();}
+     mesh(geo,tissue,sculpture);
+     // Visible shallow sulci and luminous network paths on the outer surface.
+     for(let j=0;j<12;j++){const pts:Three.Vector3[]=[];for(let i=0;i<=65;i++){const t=i/65;const u=.36+t*2.32;const v=-1.36+j*.244+.115*Math.sin(t*15+j*.81)+.055*Math.sin(t*33+j);pts.push(point(side,u,v,.01));}mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),70,.012,5,false),groove,sculpture);}
+     for(let j=0;j<5;j++){const pts:Three.Vector3[]=[];for(let i=0;i<=42;i++){const t=i/42;const u=.48+t*2.04+.06*Math.sin(t*18+j);const v=-1.22+j*.55+.24*Math.sin(t*8+j*1.7);pts.push(point(side,u,v,.045));}mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),48,.008,6,false),trace,sculpture);for(const k of [8,23,37]){const m=mesh(new T.SphereGeometry(.027,10,8),dot,sculpture);m.position.copy(pts[k]);}}
     }
-    const outer=ring(1.31,.067,gold,.38,-.44,.39);
-    const middle=ring(1.10,.048,silver,1.18,.3,-.64);
-    const innerRing=ring(.94,.028,gold,-.76,.7,.12);
-    // Small machined details, not simulated activity indicators.
-    for(let i=0;i<36;i++){
-     const a=i*Math.PI/18;
-     const pin=mesh(new T.BoxGeometry(.018,.038,.018),i%3===0?bright:darkMetal,outer);
-     pin.position.set(Math.cos(a)*1.31,Math.sin(a)*1.31,.058);pin.rotation.z=a-Math.PI/2;
-    }
-    for(let i=0;i<3;i++){
-      const track=mesh(new T.TorusGeometry(.652,.009,8,100),luminous,inner);
-      track.rotation.set(.62+i*.8,i*.9,0);
-    }
+    // Cerebellar folds and brainstem.
+    for(let i=0;i<12;i++){const m=mesh(new T.SphereGeometry(1,24,16),tissue,sculpture);m.scale.set(.46-Math.abs(i-5.5)*.014,.075,.31);m.position.set(0,-.50-i*.033,-.55);}
+    const stem=mesh(new T.CylinderGeometry(.14,.10,.49,32),tissue,sculpture);stem.position.set(0,-.83,-.17);stem.rotation.x=-.18;
+    const orbit=mesh(new T.TorusGeometry(1.22,.018,10,120),gold,sculpture);orbit.rotation.x=Math.PI/2+.2;orbit.position.y=-.29;
+    const orbit2=mesh(new T.TorusGeometry(1.32,.009,8,120),bright,sculpture);orbit2.rotation.x=Math.PI/2-.34;orbit2.rotation.y=.38;orbit2.position.y=-.18;
     // Low, sculpted pedestal, concentric bevel-like stepped metal.
     const baseY=-1.22;
     const plinth=mesh(new T.CylinderGeometry(.94,1.07,.12,96,1),darkMetal);plinth.position.y=baseY;
@@ -85,7 +83,7 @@ export default function AMCFExecutiveScene(){
     const rimLight=new T.DirectionalLight(0xffd59b,1.7);rimLight.position.set(2,4,-3);scene.add(rimLight);
     scene.add(new T.HemisphereLight(0xe4f3ff,0x172337,.45));
     let frame=0,visible=true,lost=false,painted=false,dirty=true,last=-1000;
-    const canvas=r.domElement;canvas.className='amcf-executive-canvas';canvas.tabIndex=0;canvas.setAttribute('aria-label','Escultura 3D interativa. Arraste para girar, use a roda ou os botões para ampliar. Setas giram a vista. Home restaura.');host.appendChild(canvas);
+    const canvas=r.domElement;canvas.className='amcf-executive-canvas';canvas.tabIndex=0;canvas.setAttribute('aria-label','Cérebro de inteligência 3D interativo. Arraste para girar, use a roda ou os botões para ampliar. Setas giram a vista. Home restaura.');host.appendChild(canvas);
     const controls=new OrbitControls(camera,canvas);
     controls.target.set(0,.04,0);controls.enablePan=false;controls.enableDamping=!motion.matches;controls.dampingFactor=.14;controls.rotateSpeed=.72;controls.zoomSpeed=.78;controls.minDistance=3.8;controls.maxDistance=10;controls.minPolarAngle=.28;controls.maxPolarAngle=Math.PI*.52;
     const initial=()=>{const aspect=Math.max(.4,host.clientWidth/Math.max(1,host.clientHeight));camera.position.set(.65,1.1,6.15*Math.max(1,.82/aspect));controls.update();controls.saveState();};
@@ -121,5 +119,5 @@ export default function AMCFExecutiveScene(){
   })();
   return()=>{disposed=true;cleanup();};
  },[]);
- return <><div ref={hostRef} className={'amcf-executive-scene'+(ready?' is-ready':'')} aria-hidden={!ready}/>{ready&&<div className="amcf-model-toolbar" aria-label="Controles da escultura 3D"><span className="amcf-model-hint"><Move size={13}/> Arraste para girar</span><button type="button" title="Girar 45 graus" aria-label="Girar 45 graus" onClick={()=>actions.current?.turn()}><RotateCw size={15}/></button><button type="button" title="Aproximar" aria-label="Aproximar" onClick={()=>actions.current?.zoom(.82)}><Plus size={15}/></button><button type="button" title="Afastar" aria-label="Afastar" onClick={()=>actions.current?.zoom(1.22)}><Minus size={15}/></button><button type="button" title="Restaurar vista" aria-label="Restaurar vista" onClick={()=>actions.current?.reset()}><RotateCcw size={15}/></button></div>}</>;
+ return <><div ref={hostRef} className={'amcf-executive-scene'+(ready?' is-ready':'')} aria-hidden={!ready}/>{ready&&<div className="amcf-model-toolbar" aria-label="Controles do cérebro 3D"><span className="amcf-model-hint"><Move size={13}/> Arraste para girar</span><button type="button" title="Girar 45 graus" aria-label="Girar 45 graus" onClick={()=>actions.current?.turn()}><RotateCw size={15}/></button><button type="button" title="Aproximar" aria-label="Aproximar" onClick={()=>actions.current?.zoom(.82)}><Plus size={15}/></button><button type="button" title="Afastar" aria-label="Afastar" onClick={()=>actions.current?.zoom(1.22)}><Minus size={15}/></button><button type="button" title="Restaurar vista" aria-label="Restaurar vista" onClick={()=>actions.current?.reset()}><RotateCcw size={15}/></button></div>}</>;
 }

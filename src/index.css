@@ -280,3 +280,21 @@ html,body,#root { min-height:100%; width:100%; }
 .amcf-orbit-stage:not(:has(.amcf-executive-scene.is-ready)) .amcf-executive-canvas{visibility:hidden;}
 @media(max-width:1100px){.amcf-model-hint{display:none;}}
 @media(max-width:767px){.amcf-orbit-stage{height:315px;min-height:315px;}.amcf-model-toolbar{bottom:8px;}.amcf-model-toolbar button{width:40px;height:40px;flex-basis:40px;}}
+
+
+/* V17 Intelligence Core: daily briefing and human collaboration. */
+.amcf-core-briefing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:20px;}
+.amcf-core-briefing a{min-width:0;padding:10px 9px;border-radius:9px;border:1px solid #91aac94a;background:linear-gradient(145deg,#304b6380,#0e2136c0);box-shadow:inset 0 1px #ffffff21,0 5px 12px #0002;}
+.amcf-core-briefing a:hover{border-color:#e7c78a;}
+.amcf-core-briefing strong{display:block;font-size:25px;line-height:1.1;letter-spacing:-.045em;color:#f6dfae;font-variant-numeric:tabular-nums;}
+.amcf-core-briefing span{display:block;margin-top:5px;color:#dce8f5;font-size:10px;line-height:1.4;}
+.amcf-team-strip{border:1px solid #ccd9e8;border-radius:16px;background:linear-gradient(145deg,#fff,#f1f5fa);box-shadow:0 2px 0 #d5dfeb,0 8px 20px -13px #17334c55;padding:16px;margin-bottom:18px;}
+.amcf-team-title{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.amcf-team-title span{color:#78613e;font-size:9px;font-weight:700;letter-spacing:.13em;}
+.amcf-team-title h2{display:flex;align-items:center;gap:8px;font-size:17px;color:#1a3049;margin-top:4px;}
+.amcf-team-open{display:inline-flex;gap:6px;align-items:center;color:#244663;font-size:12px;font-weight:600;}
+.amcf-team-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;}
+.amcf-team-card{min-width:0;border:1px solid #d5e0ec;border-radius:12px;background:linear-gradient(150deg,#fff,#eaf0f8);box-shadow:0 2px 0 #cfdce9,inset 0 1px #fff;padding:13px;color:#1b314c;}
+.amcf-team-avatar{display:grid;place-items:center;flex:0 0 45px;width:45px;height:45px;border-radius:50%;border:1px solid #c6a567;color:#f8dfab;background:radial-gradient(circle at 30% 20%,#45647e,#12263e 75%);box-shadow:inset 0 1px #ffffff45,0 4px 9px #19365638;font-size:13px;font-weight:650;}
+.app-shell .amcf-signature-hero:has(.amcf-core-briefing){min-height:380px;}
+@media(max-width:767px){.app-shell .amcf-signature-hero:has(.amcf-core-briefing){min-height:0;}.amcf-core-briefing{margin-top:14px;}.amcf-core-briefing strong{font-size:22px;}.amcf-core-briefing span{font-size:9px;}}
