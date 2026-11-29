@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MessageSquare, Send, ListTodo, UsersRound, CheckCheck, ArrowUpRight } from 'lucide-react';
@@ -25,6 +25,7 @@ export default function TeamCollaboration(){
  const peers=team.data?.filter(m=>m.id!==me)||[];
  const chosen=peers.find(m=>m.id===params.get('membro'))||peers[0];
  const peer=chosen?.id||'';
+ useEffect(()=>{if(params.get('acao')==='delegar')document.getElementById('amcf-delegar')?.scrollIntoView({block:'start'});},[params]);
  const canDelegate=!!access?.capabilities.manage;
  const [body,setBody]=useState(''),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[caseId,setCaseId]=useState(''),[due,setDue]=useState(''),[priority,setPriority]=useState('normal'),[busy,setBusy]=useState(false);
  const messages=useQuery({queryKey:['amcf-team-chat',me,peer],enabled:!!me&&!!peer,refetchInterval:15000,queryFn:async()=>{const r=await supabase.from('amcf_team_messages').select('id,sender_id,recipient_id,body,created_at,read_at').or('and(sender_id.eq.'+me+',recipient_id.eq.'+peer+'),and(sender_id.eq.'+peer+',recipient_id.eq.'+me+')').order('created_at',{ascending:false}).limit(60);if(r.error)throw r.error;return (r.data||[]).reverse();}});
