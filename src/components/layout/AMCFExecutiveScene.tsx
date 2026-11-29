@@ -64,7 +64,7 @@ export default function AMCFExecutiveScene(){
     // Cerebellar folds and brainstem.
     for(let i=0;i<12;i++){const m=mesh(new T.SphereGeometry(1,24,16),tissue,sculpture);m.scale.set(.46-Math.abs(i-5.5)*.014,.075,.31);m.position.set(0,-.50-i*.033,-.55);}
     const stem=mesh(new T.CylinderGeometry(.14,.10,.49,32),tissue,sculpture);stem.position.set(0,-.83,-.17);stem.rotation.x=-.18;
-    const orbit=mesh(new T.TorusGeometry(1.22,.018,10,120),gold,sculpture);orbit.rotation.x=Math.PI/2+.2;orbit.position.y=-.29;
+    const neuralOrbit=mesh(new T.TorusGeometry(1.22,.018,10,120),gold,sculpture);neuralOrbit.rotation.x=Math.PI/2+.2;neuralOrbit.position.y=-.29;
     const orbit2=mesh(new T.TorusGeometry(1.32,.009,8,120),bright,sculpture);orbit2.rotation.x=Math.PI/2-.34;orbit2.rotation.y=.38;orbit2.position.y=-.18;
     // Low, sculpted pedestal, concentric bevel-like stepped metal.
     const baseY=-1.22;
