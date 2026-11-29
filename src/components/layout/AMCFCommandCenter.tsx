@@ -5,6 +5,7 @@ import { Activity, ArrowUpRight, BellRing, Bot, ChevronDown, ChevronUp, CircleCh
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import AMCFDirectorDesk from './AMCFDirectorDesk';
 
 type Props = { memberId:string; name:string; role:string; overview:boolean; canManage:boolean };
 type CountResult = { count:number|null; error:unknown };
@@ -61,7 +62,7 @@ export default function AMCFCommandCenter({memberId,name,role,overview,canManage
   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 px-4 py-3 sm:px-5">
    <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-expanded={open} onClick={()=>setOverride(!open)}>
     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gold/30 bg-[#0e2039] text-[#e8d4a6]"><Bot size={21}/></span>
-    <span className="min-w-0"><span className="block text-[10px] font-semibold tracking-[.15em] text-muted-foreground">AMCF INTELLIGENCE · COPILOTO</span><span className="mt-1 block text-sm font-semibold">{next&&ready?'Atenção: '+next.label:partial?statusText:'Acompanhamento da sua operação'}</span></span>
+    <span className="min-w-0"><span className="block text-[10px] font-semibold tracking-[.15em] text-muted-foreground">AMCF INTELLIGENCE · DIRETORA DIGITAL</span><span className="mt-1 block text-sm font-semibold">{next&&ready?'Atenção: '+next.label:partial?statusText:'Acompanhamento da sua operação'}</span></span>
     {open?<ChevronUp size={16} className="shrink-0 text-muted-foreground"/>:<ChevronDown size={16} className="shrink-0 text-muted-foreground"/>}
    </button>
    <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -80,6 +81,7 @@ export default function AMCFCommandCenter({memberId,name,role,overview,canManage
    <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
     {sorted.map(({label,n,to,icon:Icon,urgent})=><Link key={label} to={to} className="min-w-0 rounded-lg border p-3 transition-colors hover:bg-muted/40"><div className="flex items-center justify-between"><Icon size={17} className={urgent&&n!=null&&n>0?'text-amber-600':'text-muted-foreground'}/><ArrowUpRight size={13} className="text-muted-foreground"/></div><strong className="mt-2 block text-2xl font-semibold tabular-nums">{countLabel(n)}</strong><span className="mt-1 block text-[11px] leading-4 text-muted-foreground">{label}</span></Link>)}
    </div>
+   <AMCFDirectorDesk memberId={memberId}/>
    <div className="grid gap-3 lg:grid-cols-2">
     <section className="rounded-lg border p-4"><h3 className="flex items-center gap-2 text-sm font-semibold"><BellRing size={16}/>O que merece atenção agora</h3>
      {next&&ready?<div className="mt-3 rounded-md bg-muted/40 p-3"><p className="text-sm font-medium">{countLabel(next.n)} · {next.label}</p><p className="mt-1 text-xs text-muted-foreground">{next.to==='/nomeacoes'?'Confira o ato oficial antes de confirmar a nomeação.':next.to==='/documentos'?'Revise as falhas de leitura e os arquivos que exigem conferência.':'Revise a fila correspondente e as datas efetivamente registradas.'}</p><Link className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline" to={next.to}>Abrir prioridade <ArrowUpRight size={12}/></Link></div>:<p className="mt-3 text-xs text-muted-foreground">{partial?'Não foi possível confirmar todas as prioridades.':'Não encontrei pendências nestes indicadores. Continue acompanhando os casos.'}</p>}
