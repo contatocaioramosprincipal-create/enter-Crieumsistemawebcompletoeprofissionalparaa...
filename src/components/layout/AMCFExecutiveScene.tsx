@@ -30,9 +30,9 @@ export default function AMCFExecutiveScene(){
     const bc=brushCanvas.getContext('2d');
     let brush:Three.CanvasTexture|undefined;
     if(bc){for(let i=0;i<128;i++){const v=180+Math.round(45*(.5+.5*Math.sin(i*9.71)));bc.fillStyle='rgb('+v+','+v+','+v+')';bc.fillRect(0,i,256,1);}brush=new T.CanvasTexture(brushCanvas);brush.wrapS=brush.wrapT=T.RepeatWrapping;brush.repeat.set(4,3);brush.anisotropy=Math.min(4,r.capabilities.getMaxAnisotropy());}
-    const gold=new T.MeshStandardMaterial({color:0xb88a40,metalness:1,roughness:.29,roughnessMap:brush,bumpMap:brush,bumpScale:.006,envMapIntensity:1.05});
+    const gold=new T.MeshStandardMaterial({color:0xb88a40,metalness:1,roughness:.29,roughnessMap:brush??null,bumpMap:brush??null,bumpScale:.006,envMapIntensity:1.05});
     const bright=new T.MeshStandardMaterial({color:0xd6b67b,metalness:1,roughness:.19,envMapIntensity:1.15});
-    const silver=new T.MeshStandardMaterial({color:0x7793aa,metalness:1,roughness:.28,roughnessMap:brush,bumpMap:brush,bumpScale:.004,envMapIntensity:1.05});
+    const silver=new T.MeshStandardMaterial({color:0x7793aa,metalness:1,roughness:.28,roughnessMap:brush??null,bumpMap:brush??null,bumpScale:.004,envMapIntensity:1.05});
     const darkMetal=new T.MeshStandardMaterial({color:0x152c44,metalness:.83,roughness:.27});
     const coreMat=new T.MeshPhysicalMaterial({color:0x123852,metalness:.65,roughness:.22,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:.85});
     const glass=new T.MeshPhysicalMaterial({color:0xe0edf2,metalness:0,roughness:.045,transmission:1,thickness:.38,ior:1.5,attenuationColor:new T.Color(0x6197b6),attenuationDistance:1.2,clearcoat:.8,envMapIntensity:.75});
@@ -101,7 +101,7 @@ export default function AMCFExecutiveScene(){
      if(!painted){painted=true;setReady(true);}
     };
     const schedule=()=>{dirty=true;if(!frame&&!disposed&&!lost&&visible&&!document.hidden)frame=requestAnimationFrame(tick);};
-    function tick(t:number){frame=0;if(disposed||lost||!visible||document.hidden)return;if(t-last<32){frame=requestAnimationFrame(tick);return;}last=t;const pending=dirty;dirty=false;const changed=controls.update();if(pending||changed)draw();if(dirty||changed)frame=requestAnimationFrame(tick);}
+    function tick(t:number){frame=0;if(disposed||lost||!visible||document.hidden)return;if(t-last<32){frame=requestAnimationFrame(tick);return;}last=t;const pending=dirty;dirty=false;const changed=controls.update();if(pending||changed)draw();if((dirty||changed)&&!frame)frame=requestAnimationFrame(tick);}
     controls.addEventListener('change',schedule);
     const restart=()=>{if(frame)cancelAnimationFrame(frame);frame=0;if(!disposed&&!lost&&visible&&!document.hidden)schedule();};
     const resize=new ResizeObserver(restart);resize.observe(host);
