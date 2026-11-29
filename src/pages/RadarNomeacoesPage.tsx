@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Radar, RefreshCw, Plus, Eye, CheckCircle2, XCircle, FilePlus2, ExternalLink, Database, History, Globe2, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,6 +24,9 @@ const fmt=(s:string)=>{
 const trusted=(url:string)=>url.startsWith('https://comunicaapi.pje.jus.br/api/v1/comunicacao/');
 export default function RadarNomeacoesPage(){
  const {access}=useAuth(),manager=!!access?.capabilities.manage,memberId=access?.member?.id||'';
+ const [searchParams,setSearchParams]=useSearchParams();
+ const rawOccurrence=searchParams.get('ocorrencia')||'';
+ const occurrence=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawOccurrence)?rawOccurrence:'';
  const [newTerm,setNewTerm]=useState(''),[filter,setFilter]=useState('pendente');
  const [busy,setBusy]=useState(false),[feedback,setFeedback]=useState('');
  const [checking,setChecking]=useState<string|null>(null);
@@ -36,6 +39,7 @@ export default function RadarNomeacoesPage(){
   const r=await supabase.from('amcf_appointment_leads').select('*').order('created_at',{ascending:false}).limit(250);
   if(r.error)throw r.error;return r.data;
  },refetchInterval:90000});
+ const occurrenceQuery=useQuery({queryKey:['amcf-director-occurrence',memberId,occurrence],enabled:!!occurrence,queryFn:async()=>{const r=await supabase.from('amcf_appointment_leads').select('*').eq('id',occurrence).maybeSingle();if(r.error)throw r.error;return r.data;}});
  const runs=useQuery({queryKey:['appointment-search-runs'],queryFn:async()=>{
   const r=await supabase.from('amcf_appointment_search_runs').select('*').order('started_at',{ascending:false}).limit(12);
   if(r.error)throw r.error;return r.data;
@@ -77,7 +81,7 @@ export default function RadarNomeacoesPage(){
      r.data.unavailable?'DataJud indisponível ou limitando consultas; haverá nova tentativa automática.':
      r.data.notFound?'CNJ não localizado na fonte DataJud consultada.':
      'Consulta recente ou sem dados novos. Confira a fonte oficial.');
-   await leads.refetch();
+   await leads.refetch();if(occurrence)await occurrenceQuery.refetch();
   }catch(e){setFeedback(e instanceof Error?e.message:'Não foi possível consultar o DataJud.');}
   finally{setChecking(null);}
  };
@@ -106,7 +110,7 @@ export default function RadarNomeacoesPage(){
  };
  const review=async(id:string,next:string,linkCase?:string)=>{
   if(!memberId)return;
-  const current=leads.data?.find(c=>c.id===id);
+  const current=(occurrenceQuery.data?.id===id?occurrenceQuery.data:undefined)||leads.data?.find(c=>c.id===id);
   if(!current||current.status==='vinculada'){setFeedback('Atualize o Radar antes de continuar.');return;}
   if(next==='vinculada'){
    if(!manager||current.status!=='confirmada'||!linkCase||existing(current.cnj_number)?.id!==linkCase){setFeedback('Confirme a publicação oficial e selecione a correspondência única por CNJ antes de vincular.');return;}
@@ -120,12 +124,12 @@ export default function RadarNomeacoesPage(){
    const r=await query.select('id');
    if(r.error||!r.data?.length)throw r.error||new Error('Não foi possível registrar a conferência.');
    setFeedback(next==='vinculada'?'Processo existente vinculado.':'Conferência registrada.');
-   await leads.refetch();
+   await leads.refetch();if(occurrence)await occurrenceQuery.refetch();
   }catch(e){setFeedback(errorMessage(e));}finally{setBusy(false);}
  };
  const normalized=text.trim().toLocaleLowerCase('pt-BR');
  const tribunals=[...new Set((leads.data||[]).map(c=>c.tribunal).filter(Boolean))].sort();
- const visible=(leads.data||[]).filter(c=>(!filter||c.status===filter)&&
+ const visible=occurrence?(occurrenceQuery.data?[occurrenceQuery.data]:[]):(leads.data||[]).filter(c=>(!filter||c.status===filter)&&
     (!tribunal||c.tribunal===tribunal)&&
     (!normalized||(digits(normalized).length===20&&digits(c.cnj_number||'')===digits(normalized))||[c.cnj_number,c.tribunal,c.court_unit,c.matched_term,c.excerpt]
       .some(value=>String(value||'').toLocaleLowerCase('pt-BR').includes(normalized))));
@@ -162,6 +166,7 @@ export default function RadarNomeacoesPage(){
   </section>
   <section className="data-panel p-6">
    <h2 className="text-sm font-semibold">Menções localizadas e informações processuais</h2>
+   {occurrence&&<div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-xs"><span>Ocorrência indicada pela diretora digital. {occurrenceQuery.isPending?'Consultando…':occurrenceQuery.isError?'Consulta indisponível.':!occurrenceQuery.data?'Registro não localizado ou não autorizado.':'Confira a íntegra antes de alterar a situação.'}</span><Button variant="outline" size="sm" onClick={()=>{setSearchParams({});setFilter('pendente');}}>Voltar ao Radar completo</Button></div>}
    <div className="mt-3 grid gap-2 md:grid-cols-3">
      <Input aria-label="Filtrar por nome, CNJ ou tribunal" placeholder="Nº CNJ, órgão, termo…" value={text} onChange={e=>setText(e.target.value)}/>
      <select className="native-select" aria-label="Filtrar por tribunal" value={tribunal} onChange={e=>setTribunal(e.target.value)}><option value="">Todos os tribunais</option>{tribunals.map(t=><option key={t} value={t}>{t}</option>)}</select>
