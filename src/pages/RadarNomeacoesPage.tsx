@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import PageHeader from '@/components/data-table/PageHeader';
 import QueryState from '@/components/data-table/QueryState';
 import PublicationFullText from '@/pages/PublicationFullText';
+import { institutionalContact, officialDirectory } from './amcfJudicialIntelligence';
 import { dateLabel, errorMessage } from '@/lib/format';
 
 const statuses:Record<string,string>={
@@ -170,6 +171,7 @@ export default function RadarNomeacoesPage(){
    <QueryState loading={leads.isPending} error={leads.isError} empty={!leads.isPending&&!leads.isError&&!visible.length} title="Nenhuma menção nesta visualização" description="Ausência de resultados não significa ausência de nomeações. Confira nomes e fontes oficiais." onRetry={()=>void leads.refetch()}/>
    <div className="mt-4 space-y-3">{visible.map(c=>{
      const found=existing(c.cnj_number),link=trusted(c.source_url)?c.source_url:'https://comunica.pje.jus.br/';
+     const contact=institutionalContact(c.tribunal,c.court_unit),directory=officialDirectory(c.tribunal);
      const summary=(c.datajud_summary&&typeof c.datajud_summary==='object'&&!Array.isArray(c.datajud_summary))
        ? c.datajud_summary as {tribunal?:string;classe?:{nome?:string;codigo?:string};orgaoJulgador?:string;dataAjuizamento?:string;movimentos?:Array<{data?:string;nome?:string}>;assuntos?:Array<{nome?:string;codigo?:string}>}
        : null;
@@ -186,7 +188,7 @@ export default function RadarNomeacoesPage(){
         <div><dt className="text-muted-foreground">Publicação</dt><dd>{dateLabel(c.available_on)} · {c.communication_type||'Não informado'}</dd></div>
         <div><dt className="text-muted-foreground">Situação</dt><dd>{statuses[c.status]||c.status}</dd></div>
         <div><dt className="text-muted-foreground">Magistrado responsável</dt><dd>Não verificado — consultar ato oficial</dd></div>
-        <div><dt className="text-muted-foreground">E-mail institucional da unidade</dt><dd>Não verificado — consultar diretório oficial</dd></div>
+        <div><dt className="text-muted-foreground">E-mail institucional da unidade</dt><dd>{contact?<><span className="break-all font-medium">{contact.email}</span><span className="block text-muted-foreground">{contact.scope} · conferido em 29/11/2026</span><a className="text-primary underline" target="_blank" rel="noopener noreferrer" href={contact.source}>Fonte oficial</a></>:<>Não verificado{directory&&<> · <a className="text-primary underline" target="_blank" rel="noopener noreferrer" href={directory}>Consultar diretório oficial</a></>}</>}</dd></div>
        </dl>
        <p className="mt-3 text-xs text-muted-foreground">Fonte: publicação DJEN e metadados DataJud quando disponíveis. A menção ao nome do perito não prova nomeação, prazo ou obrigação. Confira o texto integral e a decisão antes de vincular ou anexar documentos.</p>
        {found&&!c.linked_case_id&&c.status!=='descartada'&&<p className="mt-2 text-xs font-medium">Caso correspondente encontrado. Confirme o ato oficial para habilitar a vinculação.</p>}
@@ -198,7 +200,7 @@ export default function RadarNomeacoesPage(){
        <Button size="sm" variant="outline" className="mt-3" type="button" disabled={checking===c.id||busy} onClick={()=>void enrich(c.id)}><RefreshCw size={14}/>{checking===c.id?'Consultando…':'Consultar detalhes pelo CNJ'}</Button>
        <p className="mt-2 text-[11px] text-muted-foreground">Não consulta CPF, não acessa autos sigilosos e não substitui a fonte oficial.</p>
       </div>
-      <div className="mt-3 flex flex-wrap gap-3 items-center"><a className="inline-flex items-center gap-1 text-xs text-primary underline" href={link} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/>Conferir certidão oficial</a>{c.official_case_url&&/^https:\/\/([\w.-]+\.)?jus\.br(\/|$)/i.test(c.official_case_url)&&<a className="inline-flex items-center gap-1 text-xs text-primary underline" href={c.official_case_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/>Abrir consulta no tribunal</a>}{c.linked_case_id&&<Link className="text-xs text-primary underline" to={'/casos/'+c.linked_case_id}>Processo vinculado</Link>}{found&&!c.linked_case_id&&<Link className="text-xs text-primary underline" to={'/casos/'+found.id}>Caso já cadastrado</Link>}</div>
+      <div className="mt-3 flex flex-wrap gap-3 items-center"><a className="inline-flex items-center gap-1 text-xs text-primary underline" href={link} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/>Conferir certidão oficial</a>{c.official_case_url&&/^https:\/\/([\w.-]+\.)?jus\.br(\/|$)/i.test(c.official_case_url)&&<a className="inline-flex items-center gap-1 text-xs text-primary underline" href={c.official_case_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/>Abrir consulta no tribunal</a>}{c.linked_case_id&&<Link className="text-xs text-primary underline" to={'/casos/'+c.linked_case_id}>Processo vinculado</Link>}{c.linked_case_id&&c.status==='vinculada'&&<Button size="sm" variant="outline" asChild><Link to={'/documentos?caso='+encodeURIComponent(c.linked_case_id)}><FilePlus2 size={14}/>Anexar documento ao caso</Link></Button>}{found&&!c.linked_case_id&&<Link className="text-xs text-primary underline" to={'/casos/'+found.id}>Caso já cadastrado</Link>}</div>
       {c.status!=='vinculada'&&<div className="mt-4 flex flex-wrap gap-2 border-t pt-3">
        {c.status!=='em_analise'&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>void review(c.id,'em_analise')}><Eye size={14}/>Em análise</Button>}
        {c.status!=='confirmada'&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>void review(c.id,'confirmada')}><CheckCircle2 size={14}/>Confirmar após verificar</Button>}
