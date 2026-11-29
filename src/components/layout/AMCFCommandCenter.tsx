@@ -58,8 +58,8 @@ export default function AMCFCommandCenter({memberId,name,role,overview,canManage
  const statusText=data.isPending?'Conectando aos dados…':data.isError?'Consulta indisponível':d?.partial?'Consulta parcial — confira as fontes':'Dados consultados com sucesso';
  const first=name.trim().split(/\s+/)[0]||'equipe';
  const next=sorted.find(x=>x.urgent&&x.n!=null&&x.n>0)||sorted.find(x=>x.n!=null&&x.n>0);
- return <section className="mb-5 overflow-hidden rounded-xl border border-gold/30 bg-card text-card-foreground shadow-sm" aria-label="Copiloto operacional AMCF">
-  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 px-4 py-3 sm:px-5">
+ return <section className="amcf-command-surface mb-5 overflow-hidden rounded-xl border border-gold/30 bg-card text-card-foreground shadow-sm" aria-label="Copiloto operacional AMCF">
+  <div className="amcf-command-head flex flex-wrap items-center justify-between gap-3 border-b border-border/60 px-4 py-3 sm:px-5">
    <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-expanded={open} onClick={()=>setOverride(!open)}>
     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gold/30 bg-[#0e2039] text-[#e8d4a6]"><Bot size={21}/></span>
     <span className="min-w-0"><span className="block text-[10px] font-semibold tracking-[.15em] text-muted-foreground">AMCF INTELLIGENCE · DIRETORA DIGITAL</span><span className="mt-1 block text-sm font-semibold">{next&&ready?'Atenção: '+next.label:partial?statusText:'Acompanhamento da sua operação'}</span></span>
