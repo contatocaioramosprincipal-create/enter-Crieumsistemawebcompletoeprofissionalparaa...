@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type * as Three from 'three';
+import { RotateCcw, Minus, Plus, Move, RotateCw } from 'lucide-react';
 
 // Locally generated studio environment; no CDN, external assets or service calls.
 export default function AMCFExecutiveScene(){
  const hostRef=useRef<HTMLDivElement>(null);
  const [ready,setReady]=useState(false);
+ const actions=useRef<{reset:()=>void;zoom:(factor:number)=>void;turn:()=>void}|null>(null);
  useEffect(()=>{
   const host=hostRef.current;
   if(!host||typeof IntersectionObserver==='undefined'||typeof ResizeObserver==='undefined')return;
@@ -14,22 +16,26 @@ export default function AMCFExecutiveScene(){
    let renderer:Three.WebGLRenderer|undefined;
    try{
     const T=await import('three');
-    const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
+    const [{RoomEnvironment},{OrbitControls}]=await Promise.all([import('three/addons/environments/RoomEnvironment.js'),import('three/addons/controls/OrbitControls.js')]);
     if(disposed)return;
     renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
     const r=renderer;
-    r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.3;
-    r.setClearColor(0x000000,0);r.transmissionResolutionScale=.5;
+    r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.98;
+    r.setClearColor(0x000000,0);r.transmissionResolutionScale=.72;
     const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.1,50);
     const room=new RoomEnvironment(),pmrem=new T.PMREMGenerator(r),environment=pmrem.fromScene(room,.045);
-    scene.environment=environment.texture;scene.environmentIntensity=1.15;room.dispose();pmrem.dispose();
+    scene.environment=environment.texture;scene.environmentIntensity=.92;room.dispose();pmrem.dispose();
     const model=new T.Group();scene.add(model);
-    const gold=new T.MeshStandardMaterial({color:0xcaa366,metalness:1,roughness:.21,envMapIntensity:1.3});
-    const bright=new T.MeshStandardMaterial({color:0xf2d8a1,metalness:1,roughness:.15,envMapIntensity:1.4});
-    const silver=new T.MeshStandardMaterial({color:0x8eabc3,metalness:.96,roughness:.24,envMapIntensity:1.1});
+    const brushCanvas=document.createElement('canvas');brushCanvas.width=256;brushCanvas.height=128;
+    const bc=brushCanvas.getContext('2d');
+    let brush:Three.CanvasTexture|undefined;
+    if(bc){for(let i=0;i<128;i++){const v=180+Math.round(45*(.5+.5*Math.sin(i*9.71)));bc.fillStyle='rgb('+v+','+v+','+v+')';bc.fillRect(0,i,256,1);}brush=new T.CanvasTexture(brushCanvas);brush.wrapS=brush.wrapT=T.RepeatWrapping;brush.repeat.set(4,3);brush.anisotropy=Math.min(4,r.capabilities.getMaxAnisotropy());}
+    const gold=new T.MeshStandardMaterial({color:0xb88a40,metalness:1,roughness:.29,roughnessMap:brush,bumpMap:brush,bumpScale:.006,envMapIntensity:1.05});
+    const bright=new T.MeshStandardMaterial({color:0xd6b67b,metalness:1,roughness:.19,envMapIntensity:1.15});
+    const silver=new T.MeshStandardMaterial({color:0x7793aa,metalness:1,roughness:.28,roughnessMap:brush,bumpMap:brush,bumpScale:.004,envMapIntensity:1.05});
     const darkMetal=new T.MeshStandardMaterial({color:0x152c44,metalness:.83,roughness:.27});
-    const coreMat=new T.MeshPhysicalMaterial({color:0x1d527a,metalness:.28,roughness:.15,clearcoat:1,clearcoatRoughness:.09,envMapIntensity:1.4});
-    const glass=new T.MeshPhysicalMaterial({color:0xb7d6ec,metalness:0,roughness:.075,transmission:.88,thickness:.45,ior:1.48,attenuationColor:new T.Color(0x79adce),attenuationDistance:2.2,clearcoat:1,envMapIntensity:1.0});
+    const coreMat=new T.MeshPhysicalMaterial({color:0x123852,metalness:.65,roughness:.22,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:.85});
+    const glass=new T.MeshPhysicalMaterial({color:0xe0edf2,metalness:0,roughness:.045,transmission:1,thickness:.38,ior:1.5,attenuationColor:new T.Color(0x6197b6),attenuationDistance:1.2,clearcoat:.8,envMapIntensity:.75});
     const luminous=new T.MeshStandardMaterial({color:0x9ee5ff,emissive:0x337baf,emissiveIntensity:1.1,metalness:.35,roughness:.24});
     const meshes:Three.Mesh[]=[];
     const mesh=(geo:Three.BufferGeometry,material:Three.Material,parent:Three.Object3D=model)=>{
@@ -74,45 +80,46 @@ export default function AMCFExecutiveScene(){
     const ctx=shadowCanvas.getContext('2d');
     let shadowTexture:Three.CanvasTexture|undefined;
     if(ctx){const grad=ctx.createRadialGradient(64,64,4,64,64,64);grad.addColorStop(0,'rgba(0,0,0,.65)');grad.addColorStop(.45,'rgba(0,0,0,.35)');grad.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);shadowTexture=new T.CanvasTexture(shadowCanvas);const sh=mesh(new T.PlaneGeometry(3.5,2.4),new T.MeshBasicMaterial({map:shadowTexture,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=baseY-.075;}
-    const key=new T.DirectionalLight(0xf8f5eb,3.2);key.position.set(-3,5,4);scene.add(key);
-    const fill=new T.DirectionalLight(0xa5ccff,1.65);fill.position.set(3,1,2);scene.add(fill);
-    const rimLight=new T.DirectionalLight(0xffd59b,2.5);rimLight.position.set(2,4,-3);scene.add(rimLight);
-    scene.add(new T.HemisphereLight(0xe4f3ff,0x172337,.85));
-    let frame=0,last=-1000,visible=true,lost=false,started=0,painted=false;
-    let px=0,py=0;
-    const canvas=r.domElement;canvas.className='amcf-executive-canvas';canvas.setAttribute('aria-hidden','true');host.appendChild(canvas);
-    const draw=(t:number)=>{
+    const key=new T.DirectionalLight(0xf8f5eb,2.1);key.position.set(-3,5,4);scene.add(key);
+    const fill=new T.DirectionalLight(0xa5ccff,.95);fill.position.set(3,1,2);scene.add(fill);
+    const rimLight=new T.DirectionalLight(0xffd59b,1.7);rimLight.position.set(2,4,-3);scene.add(rimLight);
+    scene.add(new T.HemisphereLight(0xe4f3ff,0x172337,.45));
+    let frame=0,visible=true,lost=false,painted=false,dirty=true,last=-1000;
+    const canvas=r.domElement;canvas.className='amcf-executive-canvas';canvas.tabIndex=0;canvas.setAttribute('aria-label','Escultura 3D interativa. Arraste para girar, use a roda ou os botões para ampliar. Setas giram a vista. Home restaura.');host.appendChild(canvas);
+    const controls=new OrbitControls(camera,canvas);
+    controls.target.set(0,.04,0);controls.enablePan=false;controls.enableDamping=!motion.matches;controls.dampingFactor=.14;controls.rotateSpeed=.72;controls.zoomSpeed=.78;controls.minDistance=3.8;controls.maxDistance=10;controls.minPolarAngle=.28;controls.maxPolarAngle=Math.PI*.52;
+    const initial=()=>{const aspect=Math.max(.4,host.clientWidth/Math.max(1,host.clientHeight));camera.position.set(.65,1.1,6.15*Math.max(1,.82/aspect));controls.update();controls.saveState();};
+    initial();
+    const draw=()=>{
      if(disposed||lost||!visible||document.hidden)return;
      const w=host.clientWidth,h=host.clientHeight;if(w<2||h<2)return;
-     const dpr=Math.min(window.devicePixelRatio||1,1.4,680/w,520/h);
-     if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){r.setPixelRatio(dpr);r.setSize(w,h,false);}
-     camera.aspect=w/h;camera.updateProjectionMatrix();
-     if(!started)started=t;
-     const sec=motion.matches?0:(t-started)/1000;
-     const x=motion.matches?0:px;
-     const y=motion.matches?0:py;
-     const distance=5.55*Math.max(1, .84/camera.aspect);
-     camera.position.set(x*.37,1.0+y*.22,distance);camera.lookAt(0,.05,0);
-     sculpture.rotation.y=.2+Math.sin(sec*.35)*.20;
-     middle.rotation.z=-.64+Math.sin(sec*.33)*.12;
-     innerRing.rotation.y=.7+Math.sin(sec*.38)*.13;
+     const dpr=Math.min(window.devicePixelRatio||1,1.7,880/w,680/h);
+     const dw=Math.floor(w*dpr),dh=Math.floor(h*dpr);
+     if(canvas.width!==dw||canvas.height!==dh){r.setPixelRatio(dpr);r.setSize(w,h,false);}
+     if(camera.aspect!==w/h){camera.aspect=w/h;camera.updateProjectionMatrix();}
      r.render(scene,camera);
      if(!painted){painted=true;setReady(true);}
     };
-    const loop=(t:number)=>{frame=0;if(disposed||lost||!visible||document.hidden||motion.matches)return;if(t-last>=50){draw(t);last=t;}frame=requestAnimationFrame(loop);};
-    const restart=()=>{if(frame)cancelAnimationFrame(frame);frame=0;draw(performance.now());if(!disposed&&!lost&&visible&&!document.hidden&&!motion.matches)frame=requestAnimationFrame(loop);};
+    const schedule=()=>{dirty=true;if(!frame&&!disposed&&!lost&&visible&&!document.hidden)frame=requestAnimationFrame(tick);};
+    function tick(t:number){frame=0;if(disposed||lost||!visible||document.hidden)return;if(t-last<32){frame=requestAnimationFrame(tick);return;}last=t;const pending=dirty;dirty=false;const changed=controls.update();if(pending||changed)draw();if(dirty||changed)frame=requestAnimationFrame(tick);}
+    controls.addEventListener('change',schedule);
+    const restart=()=>{if(frame)cancelAnimationFrame(frame);frame=0;if(!disposed&&!lost&&visible&&!document.hidden)schedule();};
     const resize=new ResizeObserver(restart);resize.observe(host);
     const io=new IntersectionObserver(e=>{visible=e[0]?.isIntersecting??false;restart();});io.observe(host);
-    const move=(e:PointerEvent)=>{const b=host.getBoundingClientRect();px=T.MathUtils.clamp(2*(e.clientX-b.left)/b.width-1,-1,1);py=T.MathUtils.clamp(1-2*(e.clientY-b.top)/b.height,-1,1);};
-    const leave=()=>{px=0;py=0;};
-    const onLost=(e:Event)=>{e.preventDefault();lost=true;if(frame)cancelAnimationFrame(frame);frame=0;setReady(false);};
-    host.addEventListener('pointermove',move);host.addEventListener('pointerleave',leave);canvas.addEventListener('webglcontextlost',onLost);
-    document.addEventListener('visibilitychange',restart);motion.addEventListener('change',restart);
-    cleanup=()=>{if(frame)cancelAnimationFrame(frame);resize.disconnect();io.disconnect();document.removeEventListener('visibilitychange',restart);motion.removeEventListener('change',restart);host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);canvas.removeEventListener('webglcontextlost',onLost);const materials=new Set<Three.Material>();meshes.forEach(m=>{m.geometry.dispose();materials.add(m.material as Three.Material);});materials.forEach(m=>m.dispose());shadowTexture?.dispose();environment.dispose();r.dispose();canvas.remove();};
+    const reset=()=>{controls.reset();schedule();};
+    const zoom=(factor:number)=>{const delta=camera.position.clone().sub(controls.target);const distance=T.MathUtils.clamp(delta.length()*factor,controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(delta.setLength(distance));controls.update();schedule();};
+    const orbit=(yaw:number,pitch=0)=>{const sphere=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));sphere.theta+=yaw;sphere.phi=T.MathUtils.clamp(sphere.phi+pitch,controls.minPolarAngle,controls.maxPolarAngle);camera.position.copy(controls.target).add(new T.Vector3().setFromSpherical(sphere));controls.update();schedule();};
+    actions.current={reset,zoom,turn:()=>orbit(Math.PI/4)};
+    const keydown=(e:KeyboardEvent)=>{switch(e.key){case 'ArrowLeft':orbit(-.15);break;case 'ArrowRight':orbit(.15);break;case 'ArrowUp':orbit(0,-.12);break;case 'ArrowDown':orbit(0,.12);break;case '+':case '=':zoom(.85);break;case '-':zoom(1.18);break;case 'Home':reset();break;default:return;}e.preventDefault();};
+    const onLost=(e:Event)=>{e.preventDefault();lost=true;if(frame)cancelAnimationFrame(frame);frame=0;actions.current=null;setReady(false);};
+    const onMotion=()=>{controls.enableDamping=!motion.matches;restart();};
+    canvas.addEventListener('keydown',keydown);canvas.addEventListener('webglcontextlost',onLost);
+    document.addEventListener('visibilitychange',restart);motion.addEventListener('change',onMotion);
+    cleanup=()=>{actions.current=null;if(frame)cancelAnimationFrame(frame);resize.disconnect();io.disconnect();document.removeEventListener('visibilitychange',restart);motion.removeEventListener('change',onMotion);canvas.removeEventListener('keydown',keydown);canvas.removeEventListener('webglcontextlost',onLost);controls.removeEventListener('change',schedule);controls.dispose();const materials=new Set<Three.Material>();meshes.forEach(m=>{m.geometry.dispose();materials.add(m.material as Three.Material);});materials.forEach(m=>m.dispose());brush?.dispose();shadowTexture?.dispose();environment.dispose();r.dispose();canvas.remove();};
     restart();
    }catch{cleanup();renderer?.dispose();if(!disposed)setReady(false);}
   })();
   return()=>{disposed=true;cleanup();};
  },[]);
- return <div ref={hostRef} className={'amcf-executive-scene'+(ready?' is-ready':'')} aria-hidden="true"/>;
+ return <><div ref={hostRef} className={'amcf-executive-scene'+(ready?' is-ready':'')} aria-hidden={!ready}/>{ready&&<div className="amcf-model-toolbar" aria-label="Controles da escultura 3D"><span className="amcf-model-hint"><Move size={13}/> Arraste para girar</span><button type="button" title="Girar 45 graus" aria-label="Girar 45 graus" onClick={()=>actions.current?.turn()}><RotateCw size={15}/></button><button type="button" title="Aproximar" aria-label="Aproximar" onClick={()=>actions.current?.zoom(.82)}><Plus size={15}/></button><button type="button" title="Afastar" aria-label="Afastar" onClick={()=>actions.current?.zoom(1.22)}><Minus size={15}/></button><button type="button" title="Restaurar vista" aria-label="Restaurar vista" onClick={()=>actions.current?.reset()}><RotateCcw size={15}/></button></div>}</>;
 }
