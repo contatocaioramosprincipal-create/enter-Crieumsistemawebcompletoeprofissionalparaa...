@@ -39,7 +39,7 @@ export default function RadarNomeacoesPage(){
   const r=await supabase.from('amcf_appointment_leads').select('*').order('created_at',{ascending:false}).limit(250);
   if(r.error)throw r.error;return r.data;
  },refetchInterval:90000});
- const occurrenceQuery=useQuery({queryKey:['amcf-director-occurrence',occurrence],enabled:!!occurrence,queryFn:async()=>{const r=await supabase.from('amcf_appointment_leads').select('*').eq('id',occurrence).maybeSingle();if(r.error)throw r.error;return r.data;}});
+ const occurrenceQuery=useQuery({queryKey:['amcf-director-occurrence',memberId,occurrence],enabled:!!occurrence,queryFn:async()=>{const r=await supabase.from('amcf_appointment_leads').select('*').eq('id',occurrence).maybeSingle();if(r.error)throw r.error;return r.data;}});
  const runs=useQuery({queryKey:['appointment-search-runs'],queryFn:async()=>{
   const r=await supabase.from('amcf_appointment_search_runs').select('*').order('started_at',{ascending:false}).limit(12);
   if(r.error)throw r.error;return r.data;
@@ -81,7 +81,7 @@ export default function RadarNomeacoesPage(){
      r.data.unavailable?'DataJud indisponível ou limitando consultas; haverá nova tentativa automática.':
      r.data.notFound?'CNJ não localizado na fonte DataJud consultada.':
      'Consulta recente ou sem dados novos. Confira a fonte oficial.');
-   await leads.refetch();
+   await leads.refetch();if(occurrence)await occurrenceQuery.refetch();
   }catch(e){setFeedback(e instanceof Error?e.message:'Não foi possível consultar o DataJud.');}
   finally{setChecking(null);}
  };
