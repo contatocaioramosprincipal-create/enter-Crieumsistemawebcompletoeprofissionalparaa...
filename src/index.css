@@ -198,3 +198,27 @@ html,body,#root { min-height:100%; width:100%; }
  .app-shell .workspace-content{padding-left:14px;padding-right:14px;}
 }
 @media (prefers-reduced-motion:reduce){.amcf-orbit-system{animation:none!important;}}
+
+
+/* AMCF V14 — realistic studio lighting and quiet architectural materials. */
+.app-shell .amcf-signature-hero {min-height:310px;border-radius:18px;border-color:#3c5068;background:radial-gradient(ellipse at 78% 15%,#425c79 0%,#1a3451 24%,transparent 57%),linear-gradient(108deg,#081424 5%,#122a44 68%,#0a182b);box-shadow:0 3px 5px #0c1e3518,0 24px 48px -28px #102744ba,inset 0 1px #ffffff25;}
+.amcf-signature-hero:before {background:linear-gradient(116deg,#ffffff09,transparent 32%),linear-gradient(0deg,#00000018,transparent 48%);}
+.amcf-hero-copy h1 {font-weight:550;letter-spacing:-.042em;line-height:1.13;}
+.amcf-hero-copy p {color:#d2deeb;max-width:440px;font-size:13.5px;}
+.amcf-hero-primary {background:linear-gradient(168deg,#f7e6c1 0%,#d9bc84 40%,#b99a63 91%);box-shadow:0 2px 0 #8e7142,0 8px 17px #0004,inset 0 1px #fff9;}
+.amcf-hero-secondary {background:linear-gradient(160deg,#ffffff1c,#ffffff07);border-color:#b3c8df42;}
+.amcf-orbit-stage {min-height:310px;background:radial-gradient(ellipse at 50% 46%,#82b2eb14,transparent 67%);}
+.amcf-orbit-grid {opacity:.45;bottom:-57%;}
+.amcf-orbit-base {width:240px;height:42px;bottom:32px;background:radial-gradient(ellipse,#0008 0%,#0005 35%,transparent 72%);border:0;box-shadow:none;filter:blur(9px);}
+.amcf-realistic-canvas {position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;z-index:1;}
+.amcf-realistic-canvas.is-ready {opacity:1;pointer-events:auto;}
+.amcf-orbit-stage:has(.amcf-realistic-canvas.is-ready) .amcf-orbit-system {visibility:hidden;animation:none;}
+.amcf-orbit-label {z-index:2;pointer-events:none;}
+.app-shell .data-panel {border-color:#d8e1ec;background:linear-gradient(148deg,#fff 0%,#fdfefe 40%,#f2f5f9 100%);box-shadow:0 2px 3px #1d355408,0 14px 26px -22px #1d35546b,inset 0 1px #fff;}
+.app-shell .metric-cell,.app-shell .metric-cell:last-child {background:linear-gradient(150deg,#fff 0%,#fff 36%,#f4f7fb 74%,#e9eff6 100%);box-shadow:0 2px 3px #1029430b,0 11px 23px -18px #10294381,inset 0 1px #fff,inset 0 -1px #d9e4f1;}
+.app-shell .metric-cell:after {opacity:.42;}
+.app-shell .metric-cell > div:first-child svg {background:linear-gradient(150deg,#fafcff 0%,#e4ebf5 50%,#cddaea);border-color:#d0dbe8;box-shadow:0 4px 8px #142b4920,inset 0 1px #fff,inset 0 -1px #a3b6cb55;}
+.app-shell .amcf-command-surface {background:linear-gradient(155deg,#fff,#f8fafc);border-color:#d3deeb;box-shadow:0 2px 4px #10294308,0 16px 30px -23px #10294390;}
+.app-shell .amcf-director-head {background:radial-gradient(ellipse at 85% 0%,#4c638050,transparent 55%),linear-gradient(115deg,#10233b,#203b58 68%,#13263d);box-shadow:inset 0 1px #d7e5f42c,inset 0 -1px #c8a7724a;}
+.app-shell .app-sidebar {background:radial-gradient(ellipse at 12% 0%,#34516c 0%,transparent 34%),linear-gradient(165deg,#152b43,#0b192b 60%,#0d2036);box-shadow:8px 0 28px #142a4e14,inset -1px 0 #ffffff12;}
+@media(max-width:767px){.app-shell .amcf-signature-hero{min-height:0;border-radius:16px;}.amcf-orbit-stage{min-height:215px;height:215px;}.amcf-orbit-base{bottom:15px;}.amcf-hero-copy h1{font-size:1.85rem;}}
