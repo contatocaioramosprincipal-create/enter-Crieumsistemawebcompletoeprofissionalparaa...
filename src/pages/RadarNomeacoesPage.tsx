@@ -48,7 +48,8 @@ export default function RadarNomeacoesPage(){
   const r=await supabase.from('amcf_cases').select('id,cnj_number,title').not('cnj_number','is',null).is('archived_at',null).limit(500);
   if(r.error)throw r.error;return r.data;
  }});
- const existing=(cnj:string|null)=>cases.data?.find(c=>c.cnj_number&&digits(c.cnj_number)===digits(cnj||''));
+ const matches=(cnj:string|null)=>{const n=digits(cnj||'');return n.length===20?(cases.data||[]).filter(c=>digits(c.cnj_number||'')===n):[];};
+ const existing=(cnj:string|null)=>{const found=matches(cnj);return found.length===1?found[0]:undefined;};
  const refresh=async()=>{await Promise.all([terms.refetch(),leads.refetch(),runs.refetch(),cases.refetch(),history.refetch()]);};
  const scan=async(mode:'daily'|'history'='daily')=>{
   setBusy(true);setFeedback('');
@@ -103,11 +104,19 @@ export default function RadarNomeacoesPage(){
   }catch(e){setFeedback(errorMessage(e));}finally{setBusy(false);}
  };
  const review=async(id:string,next:string,linkCase?:string)=>{
-  if(!memberId)return;setBusy(true);setFeedback('');
+  if(!memberId)return;
+  const current=leads.data?.find(c=>c.id===id);
+  if(!current||current.status==='vinculada'){setFeedback('Atualize o Radar antes de continuar.');return;}
+  if(next==='vinculada'){
+   if(!manager||current.status!=='confirmada'||!linkCase||existing(current.cnj_number)?.id!==linkCase){setFeedback('Confirme a publicação oficial e selecione a correspondência única por CNJ antes de vincular.');return;}
+  }
+  setBusy(true);setFeedback('');
   try{
    const updates={status:next,reviewed_by:memberId,reviewed_at:new Date().toISOString(),
     ...(linkCase?{linked_case_id:linkCase}:{})};
-   const r=await supabase.from('amcf_appointment_leads').update(updates).eq('id',id).select('id');
+   let query=supabase.from('amcf_appointment_leads').update(updates).eq('id',id).eq('status',current.status);
+   if(next==='vinculada')query=query.is('linked_case_id',null);
+   const r=await query.select('id');
    if(r.error||!r.data?.length)throw r.error||new Error('Não foi possível registrar a conferência.');
    setFeedback(next==='vinculada'?'Processo existente vinculado.':'Conferência registrada.');
    await leads.refetch();
@@ -117,10 +126,10 @@ export default function RadarNomeacoesPage(){
  const tribunals=[...new Set((leads.data||[]).map(c=>c.tribunal).filter(Boolean))].sort();
  const visible=(leads.data||[]).filter(c=>(!filter||c.status===filter)&&
     (!tribunal||c.tribunal===tribunal)&&
-    (!normalized||[c.cnj_number,c.tribunal,c.court_unit,c.matched_term,c.excerpt]
+    (!normalized||(digits(normalized).length===20&&digits(c.cnj_number||'')===digits(normalized))||[c.cnj_number,c.tribunal,c.court_unit,c.matched_term,c.excerpt]
       .some(value=>String(value||'').toLocaleLowerCase('pt-BR').includes(normalized))));
  const pending=(leads.data||[]).filter(c=>c.status==='pendente').length;
- const activeLeads=(leads.data||[]).filter(c=>c.status!=='descartada').length;
+ const candidates=(leads.data||[]).filter(c=>!c.linked_case_id&&c.status!=='descartada'&&c.status!=='vinculada'&&!!existing(c.cnj_number)).length;
  const likely=(leads.data||[]).filter(c=>c.match_kind==='possivel_nomeacao'&&c.status!=='descartada').length;
  return <div className="space-y-6">
   <PageHeader eyebrow="AMCF / INTELIGÊNCIA PROCESSUAL" title="Radar de Nomeações"
@@ -137,7 +146,7 @@ export default function RadarNomeacoesPage(){
     <p className="mt-3 text-xs text-muted-foreground">As pesquisas recentes rodam duas vezes ao dia. O histórico de 90 dias é examinado progressivamente, por semana, para respeitar limites da fonte. Custos de infraestrutura do AMCF continuam sujeitos ao uso normal.</p>
   </section>
   <div className="grid gap-3 sm:grid-cols-3">
-   {[['Pendentes',pending],['Possíveis nomeações',likely],['Ocorrências válidas para conferência',leads.isPending?'—':activeLeads]].map(([name,value])=><div key={name} className="data-panel p-5"><p className="text-xs text-muted-foreground">{name}</p><strong className="mt-2 block text-2xl">{value}</strong></div>)}
+   {[['Pendentes',pending],['Possíveis nomeações',likely],['Correspondências únicas com casos',cases.isPending||cases.isError?'—':candidates]].map(([name,value])=><div key={name} className="data-panel p-5"><p className="text-xs text-muted-foreground">{name}</p><strong className="mt-2 block text-2xl">{value}</strong></div>)}
   </div>
   <section className="data-panel p-6">
    <h2 className="text-sm font-semibold">Nomes monitorados</h2>
@@ -166,9 +175,22 @@ export default function RadarNomeacoesPage(){
        : null;
      return <article key={c.id} className="rounded-lg border p-4">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">{c.cnj_number?fmt(c.cnj_number):'Sem CNJ'} · {c.tribunal||'Tribunal não informado'}</p><p className="mt-1 text-xs text-muted-foreground">{c.court_unit||'Órgão não informado'} · {dateLabel(c.available_on)} · {c.communication_type}</p></div><span className="status-pill status-neutral">{statuses[c.status]||c.status}</span></div>
-      <div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded bg-muted px-2 py-1">{c.match_kind==='possivel_nomeacao'?'Possível nomeação — conferir':'Outra menção'}</span><span className="rounded bg-muted px-2 py-1">Termo: {c.matched_term}</span>{found&&<span className="rounded bg-muted px-2 py-1">Já existe no CRM</span>}</div>
+      <div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded bg-muted px-2 py-1">{c.match_kind==='possivel_nomeacao'?'Possível nomeação — conferir':'Outra menção'}</span><span className="rounded bg-muted px-2 py-1">Termo: {c.matched_term}</span>{found&&<span className="rounded bg-muted px-2 py-1">CNJ corresponde a caso existente</span>}{matches(c.cnj_number).length>1&&<span className="rounded border px-2 py-1">CNJ duplicado — conferir casos</span>}</div>
       <div className="mt-3 rounded-md bg-muted/40 p-3"><p className="text-xs font-semibold text-muted-foreground">Prévia da publicação</p><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{c.excerpt?'“'+c.excerpt+'”':'Sem trecho disponível'}</p></div>
       <PublicationFullText leadId={c.id} sourceUrl={link} />
+      <section className="mt-3 rounded-md border p-3 text-sm" aria-label="Ficha de conferência processual">
+       <h3 className="font-semibold">Ficha de conferência processual</h3>
+       <dl className="mt-2 grid gap-2 text-xs sm:grid-cols-2">
+        <div><dt className="text-muted-foreground">Processo / CNJ</dt><dd>{c.cnj_number?fmt(c.cnj_number):'Não informado'}</dd></div>
+        <div><dt className="text-muted-foreground">Tribunal / unidade</dt><dd>{c.tribunal||'Não informado'} · {c.court_unit||'Não informada'}</dd></div>
+        <div><dt className="text-muted-foreground">Publicação</dt><dd>{dateLabel(c.available_on)} · {c.communication_type||'Não informado'}</dd></div>
+        <div><dt className="text-muted-foreground">Situação</dt><dd>{statuses[c.status]||c.status}</dd></div>
+        <div><dt className="text-muted-foreground">Magistrado responsável</dt><dd>Não verificado — consultar ato oficial</dd></div>
+        <div><dt className="text-muted-foreground">E-mail institucional da unidade</dt><dd>Não verificado — consultar diretório oficial</dd></div>
+       </dl>
+       <p className="mt-3 text-xs text-muted-foreground">Fonte: publicação DJEN e metadados DataJud quando disponíveis. A menção ao nome do perito não prova nomeação, prazo ou obrigação. Confira o texto integral e a decisão antes de vincular ou anexar documentos.</p>
+       {found&&!c.linked_case_id&&c.status!=='descartada'&&<p className="mt-2 text-xs font-medium">Caso correspondente encontrado. Confirme o ato oficial para habilitar a vinculação.</p>}
+      </section>
       {c.status==='descartada'&&c.discard_reason&&<p className="mt-3 rounded-md border p-3 text-xs text-muted-foreground">Motivo do descarte: {c.discard_reason}</p>}
       <div className="mt-3 rounded-md border p-3 text-xs">
        <div className="flex flex-wrap items-center justify-between gap-2"><span className="inline-flex items-center gap-2 font-semibold"><Database size={15}/>Metadados DataJud</span><span className="text-muted-foreground">{c.datajud_status==='localizado'?'Localizado':c.datajud_status==='nao_localizado'?'Sem registro público encontrado':c.datajud_status==='indisponivel'?'Fonte temporariamente indisponível':c.datajud_status==='nao_suportado'?'Tribunal sem consulta automática configurada':'Aguardando pesquisa'}</span></div>
@@ -180,7 +202,7 @@ export default function RadarNomeacoesPage(){
       {c.status!=='vinculada'&&<div className="mt-4 flex flex-wrap gap-2 border-t pt-3">
        {c.status!=='em_analise'&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>void review(c.id,'em_analise')}><Eye size={14}/>Em análise</Button>}
        {c.status!=='confirmada'&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>void review(c.id,'confirmada')}><CheckCircle2 size={14}/>Confirmar após verificar</Button>}
-       {found?<Button size="sm" disabled={busy} onClick={()=>void review(c.id,'vinculada',found.id)}><FilePlus2 size={14}/>Vincular ao caso</Button>
+       {found?<Button size="sm" disabled={busy||!manager||c.status!=='confirmada'||!!c.linked_case_id} onClick={()=>void review(c.id,'vinculada',found.id)}><FilePlus2 size={14}/>Vincular ao caso confirmado</Button>
        :manager&&c.cnj_number&&c.status==='confirmada'&&<Button asChild size="sm"><Link to={'/casos?cnj='+encodeURIComponent(c.cnj_number)+'&nomeacao='+encodeURIComponent(c.id)}><FilePlus2 size={14}/>Cadastrar no CRM</Link></Button>}
        {c.status!=='descartada'&&<Button size="sm" variant="ghost" disabled={busy} onClick={()=>void review(c.id,'descartada')}><XCircle size={14}/>Descartar</Button>}
       </div>}
