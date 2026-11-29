@@ -262,3 +262,21 @@ html,body,#root { min-height:100%; width:100%; }
 @media(min-width:1024px) and (max-width:1250px){.app-shell .app-sidebar{width:220px;}.app-shell .app-workspace{padding-left:220px;}.app-shell .workspace-content{padding-left:20px;padding-right:20px;}.app-shell .app-topbar{gap:8px;padding-left:20px;padding-right:20px;}.amcf-hero-copy{padding:24px;}.amcf-hero-copy h1{font-size:clamp(1.65rem,2.6vw,2.5rem);}}
 @media(max-width:767px){.app-shell .amcf-signature-hero{grid-template-columns:minmax(0,1fr);min-height:0;}.amcf-hero-copy{padding:24px 20px 4px;}.amcf-hero-copy h1{font-size:1.9rem;}.amcf-orbit-stage{min-height:280px;height:280px;}.amcf-orbit-system{transform:scale(.94) rotateX(8deg) rotateY(-12deg);}.amcf-orbit-label{bottom:7px;right:10px;}.app-shell .app-topbar{gap:6px;}.app-shell .workspace-content{padding-left:12px;padding-right:12px;}}
 @media (prefers-reduced-motion:reduce){.amcf-orbit-system{animation:none!important;}}
+
+
+/* V16: interactive sculpture, darker crystal and precision-metal presentation. */
+.app-shell .amcf-signature-hero{background:radial-gradient(ellipse at 80% 34%,#48637d 0%,#213b56 28%,#12283e 49%,#081522 90%);}
+.amcf-executive-scene{inset:0 0 44px;}
+.amcf-executive-scene.is-ready .amcf-executive-canvas{cursor:grab;touch-action:none;outline-offset:-4px;}
+.amcf-executive-scene.is-ready .amcf-executive-canvas:active{cursor:grabbing;}
+.amcf-executive-scene .amcf-executive-canvas:focus-visible{outline:2px solid #e9cb90;border-radius:10px;}
+.amcf-model-toolbar{position:absolute;z-index:4;bottom:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;max-width:calc(100% - 20px);white-space:nowrap;background:linear-gradient(155deg,#20364ce8,#0a192aea);border:1px solid #a6bbd24a;border-radius:11px;padding:5px;box-shadow:0 4px 10px #0005,inset 0 1px #ffffff1a;}
+.amcf-model-toolbar button{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:7px;background:linear-gradient(145deg,#324a61,#162b40);border:1px solid #a8bad32a;color:#f0d8a9;cursor:pointer;transition:background .15s,transform .15s;}
+.amcf-model-toolbar button:hover{background:#405971;}
+.amcf-model-toolbar button:active{transform:translateY(1px);}
+.amcf-model-toolbar button:focus-visible{outline:2px solid #f4d59a;outline-offset:2px;}
+.amcf-model-hint{display:flex;align-items:center;gap:5px;padding:0 5px;font-size:10px;color:#d4dfef;}
+.amcf-orbit-stage:has(.amcf-executive-scene.is-ready) .amcf-orbit-label{display:none;}
+.amcf-orbit-stage:not(:has(.amcf-executive-scene.is-ready)) .amcf-executive-canvas{visibility:hidden;}
+@media(max-width:1100px){.amcf-model-hint{display:none;}}
+@media(max-width:767px){.amcf-orbit-stage{height:315px;min-height:315px;}.amcf-model-toolbar{bottom:8px;}.amcf-model-toolbar button{width:40px;height:40px;flex-basis:40px;}}
