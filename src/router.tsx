@@ -17,6 +17,7 @@ const DocumentsPage = lazy(() => import('@/features/documents/DocumentsPage'));
 const FinancePage = lazy(() => import('@/features/finance/FinancePage'));
 const HonorariosPropostasPage = lazy(() => import('@/features/finance/HonorariosPropostasPage'));
 const ReportsPage = lazy(() => import('@/pages/ReportsPage'));
+const TeamCollaboration = lazy(() => import('@/pages/TeamCollaboration'));
 const PericiaAssistantPage = lazy(() => import('@/features/assistant/PericiaAssistantPage'));
 const pending = (title: string, dependencies: string[]) => page(<PendingModule title={title} dependencies={dependencies} />);
 const page = (children: ReactNode) => <Suspense fallback={<div className="data-panel"><QueryState loading /></div>}>{children}</Suspense>;
@@ -34,6 +35,7 @@ export const routers = [{ path: '/', name: 'workspace', element: <AppShell />, c
   { path: 'agenda-google', element: page(<AgendaGoogle />) },
   { path: 'integracoes', element: page(<IntegracoesPage />) },
   { path: 'central', element: page(<OperationalCenter />) },
+  { path: 'equipe-colaboracao', element: page(<TeamCollaboration />) },
   { path: 'busca', element: page(<GlobalSearch />) },
   { path: 'nomeacoes', element: page(<RadarNomeacoesPage />) },
   { path: 'documentos', element: page(<DocumentsPage />) },
