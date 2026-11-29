@@ -16,6 +16,8 @@ export function institutionalContact(tribunal:string|null,unit:string|null):Cont
   const record=consumptionSources.find(x=>x.units.includes(Number(number[1])));
   return record?{email:record.email,source:record.source,scope:'Cartório integrado da unidade',checked}:null;
  }
+ if(s==='3ª V CIVEL E COMERCIAL DE SALVADOR')return {email:'salvador3vcivel@tjba.jus.br',source:'https://www.tjba.jus.br/contatos/contato/3a-vara-civel-de-salvador-antiga-3a-vara-civel-e-comercial/',scope:'Correspondência da antiga 3ª Vara Cível e Comercial',checked};
+ if(s==='8ª V CIVEL E COMERCIAL DE SALVADOR')return {email:'salvador2vcivel@tjba.jus.br',source:'https://www.tjba.jus.br/contatos/contato/2a-vara-civel-de-salvador-antiga-8a-vara-civel-e-comercial/',scope:'Correspondência da antiga 8ª Vara Cível e Comercial — conferir renumeração',checked};
  if(/^2[ªºA ]/.test(s)&&s.includes('SENHOR DO BONFIM')&&s.includes('CIVE'))return {email:'sdobonfim2vcivel@tjba.jus.br',source:'https://www.tjba.jus.br/contatos/contato/2a-vara-civel-de-senhor-do-bonfim/',scope:'Unidade cível — conferir competência atual',checked};
  if(s.startsWith('VARA DOS FEITOS')&&s.includes('CAPIM GROSSO')&&s.includes('CIVE'))return {email:'capimgrossovrcccom@tjba.jus.br',source:'https://www.tjba.jus.br/contatos/contato/629/',scope:'Unidade cível — conferir competência atual',checked};
  return null;
