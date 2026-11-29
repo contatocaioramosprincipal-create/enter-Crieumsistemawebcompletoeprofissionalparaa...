@@ -6292,9 +6292,9 @@ export type Database = {
         Relationships: []
       }
       amcf_team_messages: {
-        Row: { id: string; sender_id: string; recipient_id: string; body: string; created_at: string }
+        Row: { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; read_at: string | null }
         Insert: { id?: string; recipient_id: string; body: string }
-        Update: never
+        Update: { read_at: string }
         Relationships: []
       }
       amcf_tasks: {
