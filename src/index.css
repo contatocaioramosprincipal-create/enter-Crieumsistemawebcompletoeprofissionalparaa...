@@ -222,3 +222,43 @@ html,body,#root { min-height:100%; width:100%; }
 .app-shell .amcf-director-head {background:radial-gradient(ellipse at 85% 0%,#4c638050,transparent 55%),linear-gradient(115deg,#10233b,#203b58 68%,#13263d);box-shadow:inset 0 1px #d7e5f42c,inset 0 -1px #c8a7724a;}
 .app-shell .app-sidebar {background:radial-gradient(ellipse at 12% 0%,#34516c 0%,transparent 34%),linear-gradient(165deg,#152b43,#0b192b 60%,#0d2036);box-shadow:8px 0 28px #142a4e14,inset -1px 0 #ffffff12;}
 @media(max-width:767px){.app-shell .amcf-signature-hero{min-height:0;border-radius:16px;}.amcf-orbit-stage{min-height:215px;height:215px;}.amcf-orbit-base{bottom:15px;}.amcf-hero-copy h1{font-size:1.85rem;}}
+
+
+/* V15 Executive: full-sized sculpture, architectural depth and responsive workspace. */
+.app-shell {background:radial-gradient(ellipse at 75% 0%,#dce6f2,transparent 48%),linear-gradient(145deg,#f4f7fb,#e5ebf2);}
+.app-shell .app-workspace {width:100%;max-width:100%;min-width:0;}
+.app-shell .workspace-content {min-width:0;max-width:1680px;}
+.app-shell .app-topbar > div:first-child {min-width:0;flex-shrink:1;}
+.app-shell .app-topbar > form {min-width:0;}
+.app-shell .app-topbar > a {flex-shrink:0;}
+.app-shell .amcf-signature-hero {grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);min-height:360px;border-radius:20px;background:radial-gradient(ellipse at 79% 34%,#516c88 0%,#2a4765 24%,#122a42 48%,#0a1728 90%);box-shadow:0 20px 36px -23px #10233b9f,inset 0 1px #d9e9ff35,inset 0 -1px #0005;}
+.amcf-signature-hero:before{background:linear-gradient(115deg,#02070d45,transparent 60%),linear-gradient(0deg,#0004,transparent 37%);}
+.amcf-hero-copy{padding:clamp(22px,3.3vw,44px);max-width:100%;}
+.amcf-hero-copy h1{font-size:clamp(1.75rem,3.3vw,3.1rem);letter-spacing:-.045em;font-weight:600;text-shadow:0 3px 10px #0003;}
+.amcf-hero-copy p{font-size:14px;line-height:1.75;}
+.amcf-hero-primary{background:linear-gradient(165deg,#f9eaca,#dec190 40%,#b6965d);border-color:#f9e2ae;box-shadow:0 2px 0 #8c7040,0 9px 18px #0005,inset 0 1px #fff9;}
+.amcf-hero-secondary{background:linear-gradient(150deg,#ffffff22,#ffffff07);box-shadow:0 3px 8px #0002,inset 0 1px #fff2;}
+.amcf-orbit-stage{min-height:360px;min-width:0;background:radial-gradient(ellipse at 48% 42%,#c1d8f017,transparent 65%);}
+.amcf-executive-scene{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;}
+.amcf-executive-scene.is-ready{opacity:1;pointer-events:auto;}
+.amcf-executive-canvas{display:block;width:100%;height:100%;}
+.amcf-orbit-stage:has(.amcf-executive-scene.is-ready) .amcf-orbit-system{visibility:hidden;animation:none;}
+.amcf-orbit-stage:has(.amcf-executive-scene.is-ready) .amcf-orbit-base{visibility:hidden;}
+.amcf-orbit-grid{opacity:.26;}
+.amcf-orbit-system{width:272px;height:272px;animation:none;transform:rotateX(9deg) rotateY(-13deg);}
+.amcf-orbit-ring.ring-one{border-width:6px;border-style:solid;border-color:#d8b779;box-shadow:inset 0 2px #ffe6b2,inset 0 -3px #73512b,0 6px 12px #0005;}
+.amcf-orbit-ring.ring-two{border-width:4px;border-color:#afc6df;box-shadow:inset 0 1px #fff8,0 4px 12px #0007;}
+.amcf-core{inset:43px;background:radial-gradient(ellipse at 30% 20%,#e4f5ffab,#78a8d78c 14%,#2c527b 39%,#0b1b36 76%);box-shadow:inset 8px 9px 25px #d5f0ff38,inset -20px -20px 30px #0009,0 18px 24px #0006;}
+.amcf-orbit-label{right:22px;bottom:12px;}
+.app-shell .app-sidebar{background:radial-gradient(ellipse at 20% 0%,#344b63,transparent 35%),linear-gradient(165deg,#172d45,#081728 80%);box-shadow:inset -1px 0 #ffffff18,10px 0 30px #10233b14;}
+.app-shell .nav-item.active{background:linear-gradient(145deg,#3b5068,#20354e);border-color:#d5b77b54;box-shadow:inset 0 1px #fff3,inset 3px 0 #e5c58a,0 6px 15px #0004;}
+.app-shell .data-panel,.app-shell .amcf-command-surface{box-shadow:0 2px 0 #d7e0eb,0 4px 7px #142d480b,0 17px 27px -20px #16335470,inset 0 1px #fff;border-color:#d3dfec;}
+.app-shell .metric-cell,.app-shell .metric-cell:last-child{box-shadow:0 2px 0 #cfdbea,0 5px 8px #1633540b,0 14px 24px -17px #1633546a,inset 0 1px #fff;background:linear-gradient(155deg,#fff 28%,#f8fafc 56%,#e8eef6);}
+.app-shell .metric-cell>div:first-child svg{background:linear-gradient(155deg,#fafcff,#d9e3f0 70%,#c4d2e1);box-shadow:0 3px 0 #aabbd0,0 7px 12px #182e4b20,inset 0 1px #fff;}
+.app-shell .amcf-command-head{background:linear-gradient(145deg,#f7f9fc,#e8eff8 85%);}
+.app-shell .amcf-director-desk{box-shadow:0 2px 0 #d5dfec,0 11px 25px -17px #132c5b80;}
+.app-shell .amcf-director-head{background:radial-gradient(ellipse at 70% 0%,#5f7c9b59,transparent 60%),linear-gradient(110deg,#0d1d32,#284767 76%,#122b44);}
+.app-shell .kanban-item{box-shadow:0 2px 0 #d1dce8,0 7px 12px #1b355911,inset 0 1px #fff;}
+@media(min-width:1024px) and (max-width:1250px){.app-shell .app-sidebar{width:220px;}.app-shell .app-workspace{padding-left:220px;}.app-shell .workspace-content{padding-left:20px;padding-right:20px;}.app-shell .app-topbar{gap:8px;padding-left:20px;padding-right:20px;}.amcf-hero-copy{padding:24px;}.amcf-hero-copy h1{font-size:clamp(1.65rem,2.6vw,2.5rem);}}
+@media(max-width:767px){.app-shell .amcf-signature-hero{grid-template-columns:minmax(0,1fr);min-height:0;}.amcf-hero-copy{padding:24px 20px 4px;}.amcf-hero-copy h1{font-size:1.9rem;}.amcf-orbit-stage{min-height:280px;height:280px;}.amcf-orbit-system{transform:scale(.94) rotateX(8deg) rotateY(-12deg);}.amcf-orbit-label{bottom:7px;right:10px;}.app-shell .app-topbar{gap:6px;}.app-shell .workspace-content{padding-left:12px;padding-right:12px;}}
+@media (prefers-reduced-motion:reduce){.amcf-orbit-system{animation:none!important;}}
